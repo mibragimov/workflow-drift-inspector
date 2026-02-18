@@ -13,7 +13,7 @@ This tool compares two GitHub Actions workflow YAML files and gives:
 - JSON export for audit trails
 
 ## Live demo
-TBD (GitHub Pages URL will be added after deploy)
+https://mibragimov.github.io/workflow-drift-inspector/
 
 ## Features
 - Semantic YAML parsing using `js-yaml`
