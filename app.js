@@ -4,6 +4,7 @@ const targetEl = $("target");
 const driftEl = $("drift");
 const planEl = $("plan");
 const summaryEl = $("summary");
+const metaEl = $("meta");
 const errorEl = $("error");
 
 const SAMPLE_BASELINE = `name: CI
@@ -168,6 +169,11 @@ function renderSummary(diff) {
   ].map(([k, v]) => `<div class="card"><span>${k}</span><strong>${v}</strong></div>`).join("");
 }
 
+function setMeta(diff) {
+  const now = new Date().toISOString();
+  metaEl.textContent = `Last analyzed: ${now} • Baseline jobs: ${diff.stats.baselineJobs} • Target jobs: ${diff.stats.targetJobs}`;
+}
+
 function compare() {
   errorEl.classList.add("hidden");
   try {
@@ -177,6 +183,7 @@ function compare() {
     driftEl.textContent = JSON.stringify(diff, null, 2);
     planEl.textContent = makePlan(diff);
     renderSummary(diff);
+    setMeta(diff);
     localStorage.setItem("wdi-last", JSON.stringify({ baseline: baselineEl.value, target: targetEl.value, diff }));
   } catch (err) {
     errorEl.textContent = err.message;
@@ -208,6 +215,24 @@ $("downloadBtn").addEventListener("click", () => {
   a.click();
   URL.revokeObjectURL(url);
 });
+
+function uploadYaml(target) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".yml,.yaml,text/yaml,text/plain";
+  input.onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    if (target === "base") baselineEl.value = text;
+    if (target === "target") targetEl.value = text;
+    compare();
+  };
+  input.click();
+}
+
+$("uploadBaseBtn").addEventListener("click", () => uploadYaml("base"));
+$("uploadTargetBtn").addEventListener("click", () => uploadYaml("target"));
 
 (() => {
   const last = localStorage.getItem("wdi-last");

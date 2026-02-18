@@ -27,6 +27,7 @@ textarea {
 label { display: block; margin-bottom: .4rem; color: var(--muted); font-size: .95rem; }
 .error { margin-top: .8rem; color: var(--danger); padding: .7rem; border: 1px solid var(--danger); border-radius: .6rem; background: #2b1111; }
 .summary { margin: .8rem 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+.meta { color: var(--muted); margin-top: .4rem; font-size: .9rem; }
 .card { background: var(--card); border: 1px solid #30363d; border-radius: .6rem; padding: .65rem; }
 .card strong { font-size: 1.35rem; display: block; }
 .panels { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: .8rem; }
