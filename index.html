@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workflow Drift Inspector</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Workflow Drift Inspector</h1>
+      <p>Compare two GitHub Actions workflows and generate a practical remediation plan.</p>
+    </header>
+
+    <section class="controls">
+      <button id="loadSample">Load Sample</button>
+      <button id="compareBtn">Compare</button>
+      <button id="swapBtn">Swap</button>
+      <button id="downloadBtn">Download Report JSON</button>
+      <button id="copyPlanBtn">Copy Remediation Plan</button>
+    </section>
+
+    <section class="editors">
+      <div>
+        <label for="baseline">Baseline Workflow (source of truth)</label>
+        <textarea id="baseline" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label for="target">Target Workflow (repo being audited)</label>
+        <textarea id="target" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <section id="error" class="error hidden"></section>
+
+    <section id="summary" class="summary hidden"></section>
+
+    <section class="panels">
+      <article>
+        <h2>Detected Drift</h2>
+        <pre id="drift"></pre>
+      </article>
+      <article>
+        <h2>Remediation Plan</h2>
+        <pre id="plan"></pre>
+      </article>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
