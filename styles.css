@@ -25,6 +25,8 @@ textarea {
   border: 1px solid #30363d; border-radius: .6rem; padding: .7rem; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 label { display: block; margin-bottom: .4rem; color: var(--muted); font-size: .95rem; }
+.filters { margin-bottom: .8rem; }
+input { width: 100%; background: var(--card); border: 1px solid #30363d; color: var(--text); border-radius: .6rem; padding: .55rem .65rem; }
 .error { margin-top: .8rem; color: var(--danger); padding: .7rem; border: 1px solid var(--danger); border-radius: .6rem; background: #2b1111; }
 .summary { margin: .8rem 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
 .meta { color: var(--muted); margin-top: .4rem; font-size: .9rem; }

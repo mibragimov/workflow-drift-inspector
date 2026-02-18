@@ -6,6 +6,7 @@ const planEl = $("plan");
 const summaryEl = $("summary");
 const metaEl = $("meta");
 const errorEl = $("error");
+const ignoreTextEl = $("ignoreText");
 
 const SAMPLE_BASELINE = `name: CI
 on:
@@ -75,7 +76,13 @@ function parseWorkflow(raw, label) {
   return parsed;
 }
 
-function compareWorkflows(base, target) {
+function shouldIgnoreStep(step, patterns) {
+  if (!patterns.length) return false;
+  const raw = typeof step === "string" ? step : JSON.stringify(step || {});
+  return patterns.some(p => raw.toLowerCase().includes(p));
+}
+
+function compareWorkflows(base, target, patterns = []) {
   const baseJobs = base.jobs || {};
   const targetJobs = target.jobs || {};
 
@@ -87,8 +94,10 @@ function compareWorkflows(base, target) {
     const targetJob = targetJobs[jobName];
     if (!targetJob) continue;
 
-    const baseSteps = (baseJob.steps || []).map(normalizeStep);
-    const targetSteps = (targetJob.steps || []).map(normalizeStep);
+    const baseStepRaw = (baseJob.steps || []).filter(s => !shouldIgnoreStep(s, patterns));
+    const targetStepRaw = (targetJob.steps || []).filter(s => !shouldIgnoreStep(s, patterns));
+    const baseSteps = baseStepRaw.map(normalizeStep);
+    const targetSteps = targetStepRaw.map(normalizeStep);
     const baseRunsOn = JSON.stringify(sortObject(baseJob["runs-on"]));
     const targetRunsOn = JSON.stringify(sortObject(targetJob["runs-on"]));
 
@@ -96,7 +105,7 @@ function compareWorkflows(base, target) {
     const maxLen = Math.max(baseSteps.length, targetSteps.length);
     for (let i = 0; i < maxLen; i++) {
       if (baseSteps[i] !== targetSteps[i]) {
-        stepChanges.push({ index: i, baseline: baseJob.steps?.[i] ?? null, target: targetJob.steps?.[i] ?? null });
+        stepChanges.push({ index: i, baseline: baseStepRaw?.[i] ?? null, target: targetStepRaw?.[i] ?? null });
       }
     }
 
@@ -179,7 +188,8 @@ function compare() {
   try {
     const base = parseWorkflow(baselineEl.value, "Baseline");
     const target = parseWorkflow(targetEl.value, "Target");
-    const diff = compareWorkflows(base, target);
+    const patterns = (ignoreTextEl.value || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+    const diff = compareWorkflows(base, target, patterns);
     driftEl.textContent = JSON.stringify(diff, null, 2);
     planEl.textContent = makePlan(diff);
     renderSummary(diff);
