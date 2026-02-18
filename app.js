@@ -119,8 +119,11 @@ function compareWorkflows(base, target, patterns = []) {
   }
 
   const severity = missingJobs.length * 3 + changedJobs.length * 2 + extraJobs.length;
+  const score = Math.max(0, 100 - severity * 5);
+  const riskBand = score >= 85 ? "Low" : score >= 65 ? "Medium" : "High";
   return {
-    score: Math.max(0, 100 - severity * 5),
+    score,
+    riskBand,
     missingJobs,
     extraJobs,
     changedJobs,
@@ -172,6 +175,7 @@ function renderSummary(diff) {
   summaryEl.classList.remove("hidden");
   summaryEl.innerHTML = [
     ["Health Score", `${diff.score}/100`],
+    ["Risk Band", diff.riskBand],
     ["Missing Jobs", diff.missingJobs.length],
     ["Changed Jobs", diff.changedJobs.length],
     ["Step Diffs", diff.stats.totalStepDiffs]
@@ -213,6 +217,17 @@ $("swapBtn").addEventListener("click", () => {
 });
 $("copyPlanBtn").addEventListener("click", async () => {
   await navigator.clipboard.writeText(planEl.textContent || "");
+});
+
+$("downloadPlanBtn").addEventListener("click", () => {
+  const content = planEl.textContent || "";
+  const blob = new Blob([content], { type: "text/markdown" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `workflow-remediation-${Date.now()}.md`;
+  a.click();
+  URL.revokeObjectURL(url);
 });
 $("downloadBtn").addEventListener("click", () => {
   const payload = localStorage.getItem("wdi-last");
